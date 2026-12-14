@@ -1,0 +1,55 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dvwa
+  namespace: dvwa
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: dvwa
+
+  template:
+    metadata:
+      labels:
+        app: dvwa
+
+    spec:
+      containers:
+        - name: dvwa
+          image: ghcr.io/digininja/dvwa:latest
+
+          ports:
+            - containerPort: 80
+
+          env:
+            - name: DB_SERVER
+              value: "mariadb-service"
+
+            - name: DB_PORT
+              value: "3306"
+
+            - name: DB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: dvwa-db-secret
+                  key: MYSQL_DATABASE
+
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: dvwa-db-secret
+                  key: MYSQL_USER
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dvwa-db-secret
+                  key: MYSQL_PASSWORD
+
+            - name: DEFAULT_SECURITY_LEVEL
+              value: "low"
+
